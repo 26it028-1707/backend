@@ -1,0 +1,890 @@
+SKILLBRIDGE — COMPLETE PROJECT SOURCE CODE
+Node.js + Express + SQLite + Prototype UI
+
+This file contains the prototype HTML, backend JavaScript, package configuration, environment template, and API test requests.
+Keep secrets in your local .env file; never paste real secrets into this document.
+
+========================================================================================
+FILE: package.json
+========================================================================================
+{
+  "name": "skillbridge-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SkillBridge full-stack backend using Node.js, Express and SQLite",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "check": "node --check src/server.js && node --check src/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
+
+========================================================================================
+FILE: .env.example
+========================================================================================
+PORT=3000
+NODE_ENV=development
+JWT_SECRET=replace-this-with-a-long-random-secret-before-deployment
+DATABASE_FILE=./storage/data/skillbridge.sqlite
+UPLOAD_DIR=./storage/uploads
+MAX_FILE_SIZE_MB=10
+CORS_ORIGIN=http://localhost:3000
+
+
+========================================================================================
+FILE: .gitignore
+========================================================================================
+node_modules/
+.env
+storage/data/*.sqlite
+storage/data/*.sqlite-*
+storage/uploads/*
+!storage/uploads/.gitkeep
+.DS_Store
+
+
+========================================================================================
+FILE: public/index.html
+========================================================================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillBridge | Academia–Industry Connect</title>
+<style>
+:root{--ink:#17243b;--muted:#77839a;--line:#e8edf4;--paper:#f5f7fb;--white:#fff;--blue:#4169e1;--blue2:#edf2ff;--teal:#19a995;--teal2:#e8f8f5;--orange:#f2a65a;--shadow:0 12px 35px rgba(34,52,84,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}.app{display:flex;min-height:100vh}.sidebar{width:252px;background:#fff;border-right:1px solid var(--line);padding:27px 18px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 34px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#5278ee,#263f9e);display:grid;place-items:center;color:white;font-weight:800;font-size:19px;box-shadow:0 7px 15px #4169e144}.brand strong{font-size:17px;letter-spacing:-.4px}.brand small{display:block;color:#9aa5b7;font-size:10px;letter-spacing:1.6px;margin-top:2px}.nav-label{font-size:10px;font-weight:800;color:#a5afbf;letter-spacing:1.5px;padding:0 12px 11px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#77839a;padding:12px 13px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:13px;font-weight:650;transition:.2s}.nav button:hover{background:#f6f8fc;color:var(--ink)}.nav button.active{background:var(--blue2);color:var(--blue)}.nav .ico{width:20px;text-align:center;font-size:17px}.side-bottom{margin-top:auto}.help-card{background:#f5f7fc;border-radius:15px;padding:15px;margin:20px 3px}.help-card b{font-size:12px}.help-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 12px}.help-card button{border:0;background:#fff;color:var(--blue);padding:8px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.profile-mini{border-top:1px solid var(--line);padding:17px 8px 0;display:flex;gap:10px;align-items:center}.avatar{width:36px;height:36px;border-radius:50%;background:#e9edff;color:#4566c8;display:grid;place-items:center;font-weight:800;font-size:12px}.profile-mini b{font-size:12px}.profile-mini small{display:block;color:#98a2b3;font-size:10px;margin-top:3px}.main{margin-left:252px;width:calc(100% - 252px);padding:26px 38px 55px;max-width:1700px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.crumb{font-size:11px;color:#9aa5b7}.crumb b{color:#5f6d83;font-weight:650}.top-right{display:flex;align-items:center;gap:15px}.status{border:1px solid var(--line);background:white;border-radius:30px;padding:8px 12px;font-size:11px;color:#64718a}.status i{display:inline-block;width:7px;height:7px;background:#22b58e;border-radius:50%;margin-right:6px}.bell{width:35px;height:35px;border:1px solid var(--line);background:#fff;border-radius:11px;cursor:pointer}.page{display:none;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:23px;gap:15px}.eyebrow{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:8px}.page h1{font-size:27px;letter-spacing:-1px;margin:0;font-weight:750}.sub{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.6}.step-chip{background:#fff;border:1px solid var(--line);border-radius:30px;padding:9px 13px;color:#738097;font-size:11px;white-space:nowrap}.step-chip b{color:var(--blue)}.grid{display:grid;gap:17px}.two{grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:#fff;border:1px solid #edf0f5;border-radius:17px;padding:21px;box-shadow:var(--shadow)}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.card-title h3{font-size:13px;margin:0}.muted{color:var(--muted);font-size:11px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#68758b;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid #e5eaf2;background:#fbfcfe;border-radius:9px;padding:11px 12px;color:#26354d;font-size:12px;outline:none;transition:.2s}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8ca5f7;box-shadow:0 0 0 3px #4169e114}.field textarea{min-height:75px;resize:vertical}.hint{font-size:10px;color:#9aa5b7}.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font-size:11px;font-weight:750;cursor:pointer;box-shadow:0 6px 14px #4169e12c;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(.97)}.btn.secondary{background:#f0f3fb;color:#536481;box-shadow:none}.btn.teal{background:var(--teal);box-shadow:0 6px 14px #19a9952b}.btn.small{padding:8px 11px;font-size:10px}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.welcome{background:linear-gradient(120deg,#233a7c,#4169e1 68%,#6485ee);color:white;border-radius:17px;padding:22px;position:relative;overflow:hidden;min-height:168px}.welcome:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff27;border-radius:50%;right:-35px;top:-80px;box-shadow:0 0 0 25px #ffffff0b,0 0 0 50px #ffffff08}.welcome .tag{font-size:9px;letter-spacing:1.5px;color:#dbe4ff;font-weight:800}.welcome h2{font-size:20px;line-height:1.25;max-width:250px;margin:13px 0 8px;letter-spacing:-.5px}.welcome p{font-size:11px;color:#dce5ff;max-width:260px;line-height:1.6;margin:0}.welcome .bubble{position:absolute;right:28px;bottom:24px;font-size:40px;opacity:.9}.info-line{display:flex;justify-content:space-between;border-bottom:1px solid #f0f2f6;padding:11px 0;font-size:11px}.info-line:last-child{border:0}.info-line span{color:var(--muted)}.info-line b{font-weight:700}.metric{padding:18px}.metric-top{display:flex;justify-content:space-between;align-items:center}.metric-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef2ff;font-size:16px}.metric strong{font-size:25px;letter-spacing:-1px;display:block;margin:13px 0 4px}.metric small{font-size:10px;color:var(--muted)}.positive{color:#159b7f!important}.barrow{display:grid;grid-template-columns:105px 1fr 34px;align-items:center;gap:10px;margin:15px 0}.barrow label{font-size:11px;color:#59677d}.bar{height:7px;background:#eef1f6;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;border-radius:20px;background:var(--blue)}.bar span.green{background:var(--teal)}.bar span.orange{background:#e9a24e}.barrow b{font-size:10px;text-align:right;color:#758198}.skill-note{background:#f7f9ff;border:1px solid #edf1fb;border-radius:12px;padding:13px;margin-top:17px;font-size:11px;color:#6e7a90;line-height:1.6}.skill-note b{color:#344768}.pill{display:inline-block;padding:5px 8px;border-radius:30px;background:#edf2ff;color:#5270ce;font-size:9px;font-weight:800}.pill.green{background:#e8f8f3;color:#168d78}.pill.orange{background:#fff4e7;color:#b77a2d}.roadmap{display:grid;gap:12px}.road-item{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid #edf0f5;border-radius:12px}.road-num{width:31px;height:31px;border-radius:10px;background:#edf2ff;color:var(--blue);display:grid;place-items:center;font-size:11px;font-weight:800}.road-item h4{font-size:12px;margin:1px 0 5px}.road-item p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}.road-item input{accent-color:var(--teal);width:16px;height:16px;cursor:pointer}.progress-track{height:8px;background:#edf1f6;border-radius:20px;overflow:hidden}.progress-track span{height:100%;display:block;background:linear-gradient(90deg,#4169e1,#19b39a);border-radius:20px;transition:.3s}.progress-head{display:flex;justify-content:space-between;font-size:11px;margin:13px 0 8px}.opp{display:flex;flex-direction:column;gap:13px}.opp-card{display:grid;grid-template-columns:42px 1fr auto;gap:13px;align-items:center;border:1px solid #edf0f5;border-radius:13px;padding:15px}.company-logo{width:40px;height:40px;border-radius:12px;background:#edf2ff;display:grid;place-items:center;color:#4567cf;font-weight:850;font-size:14px}.opp-card h4{font-size:12px;margin:0 0 5px}.opp-card p{font-size:10px;color:var(--muted);margin:0 0 7px}.match{font-size:10px;color:#168d78;font-weight:800;text-align:right}.opp-card button{margin-top:7px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:#fff;color:#77839a;border-radius:25px;padding:8px 12px;font-size:10px;cursor:pointer}.filter.active{background:var(--blue2);border-color:#dce5ff;color:var(--blue);font-weight:800}.empty{display:none;padding:20px;text-align:center;color:var(--muted);font-size:12px}.toast{position:fixed;right:25px;bottom:25px;background:#1e2d49;color:white;padding:12px 17px;border-radius:11px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:none}.footer-note{font-size:10px;color:#a0aaba;text-align:center;margin-top:24px}.menu-mobile{display:none}
+@media(max-width:1000px){.sidebar{width:220px}.main{margin-left:220px;width:calc(100% - 220px);padding:24px}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.sidebar{width:66px;padding:18px 8px}.brand{padding:0 5px 25px}.brand strong,.brand small,.nav-label,.nav button .navtext,.help-card,.profile-mini>div:not(.avatar){display:none}.brandmark{width:42px}.nav button{justify-content:center;padding:12px 5px}.nav .ico{font-size:18px}.profile-mini{justify-content:center;padding:15px 0 0}.main{margin-left:66px;width:calc(100% - 66px);padding:18px 14px}.page h1{font-size:22px}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.three{grid-template-columns:1fr}.topbar{margin-bottom:20px}.status{display:none}.opp-card{grid-template-columns:38px 1fr}.match{grid-column:2;text-align:left}.road-item{grid-template-columns:32px 1fr auto}}
+
+/* Balanced SIH palette: blue remains the anchor, with restrained green, amber,
+   coral and violet accents to make each section easier to scan. */
+:root{
+  --blue:#4169e1;
+  --blue2:#edf2ff;
+  --teal:#159b7f;
+  --teal2:#e8f8f1;
+  --green:#249b62;
+  --green2:#eaf7ef;
+  --orange:#e6a23c;
+  --orange2:#fff5e6;
+  --red:#df6b64;
+  --red2:#fff0ee;
+  --purple:#8064c8;
+  --purple2:#f2effb;
+}
+.nav button[data-page="portfolio"] .ico{color:var(--teal)}
+.nav button[data-page="analysis"] .ico{color:var(--green)}
+.nav button[data-page="learning"] .ico{color:var(--orange)}
+.nav button[data-page="opportunities"] .ico{color:var(--purple)}
+.nav button.active{background:linear-gradient(90deg,var(--blue2),#f5f7ff);box-shadow:inset 3px 0 0 var(--blue)}
+.eyebrow{color:var(--purple)}
+#page-analysis .eyebrow{color:var(--green)}
+#page-learning .eyebrow{color:#c18427}
+#page-opportunities .eyebrow{color:var(--red)}
+.step-chip b{color:var(--purple)}
+#page-analysis .step-chip b{color:var(--green)}
+#page-learning .step-chip b{color:#c18427}
+#page-opportunities .step-chip b{color:var(--red)}
+.metric:nth-child(1) .metric-icon{background:var(--blue2);color:var(--blue)}
+.metric:nth-child(2) .metric-icon{background:var(--green2);color:var(--green)}
+.metric:nth-child(3) .metric-icon{background:var(--orange2);color:#bd812d}
+#page-analysis .metric:nth-child(3) .metric-icon{background:var(--red2);color:var(--red)}
+#page-opportunities .metric:nth-child(3) .metric-icon{background:var(--purple2);color:var(--purple)}
+#page-analysis .barrow:nth-child(2) .bar span{background:var(--blue)}
+#page-analysis .barrow:nth-child(4) .bar span{background:var(--purple)}
+#page-analysis .barrow:nth-child(5) .bar span{background:var(--orange)}
+#page-analysis .barrow:nth-child(6) .bar span{background:var(--green)}
+#page-analysis .barrow:nth-child(7) .bar span{background:var(--red)}
+.pill{background:var(--blue2);color:#4e68bd}
+.pill.green{background:var(--green2);color:#198153}
+.pill.orange{background:var(--orange2);color:#ad7422}
+.road-item:nth-child(1) .road-num{background:var(--blue2);color:var(--blue)}
+.road-item:nth-child(2) .road-num{background:var(--orange2);color:#b77b25}
+.road-item:nth-child(3) .road-num{background:var(--green2);color:var(--green)}
+.road-item:nth-child(4) .road-num{background:var(--purple2);color:var(--purple)}
+.road-item:nth-child(1) input{accent-color:var(--blue)}
+.road-item:nth-child(2) input{accent-color:var(--orange)}
+.road-item:nth-child(3) input{accent-color:var(--green)}
+.road-item:nth-child(4) input{accent-color:var(--purple)}
+.progress-track span{background:linear-gradient(90deg,var(--blue),var(--green),var(--orange))}
+#page-learning .welcome{background:linear-gradient(120deg,#167c72,#20a982 72%,#68bd91)!important}
+#page-opportunities .opp-card:nth-child(1) .company-logo{background:var(--blue2);color:var(--blue)}
+#page-opportunities .opp-card:nth-child(2) .company-logo{background:var(--green2);color:var(--green)}
+#page-opportunities .opp-card:nth-child(3) .company-logo{background:var(--orange2);color:#bd8138}
+#page-opportunities .opp-card:nth-child(4) .company-logo{background:var(--purple2);color:var(--purple)}
+#page-opportunities .match{color:var(--green)}
+.filter.active{background:var(--purple2);border-color:#e3dcf7;color:var(--purple)}
+.btn{background:var(--blue)}
+.btn.teal{background:var(--green)}
+.skill-note{background:linear-gradient(110deg,#f5f8ff,#f1faf6);border-color:#e8f1ed}
+#page-analysis .skill-note b{color:var(--green)}
+#page-details .welcome{background:linear-gradient(120deg,#263d80,#4169e1 65%,#8064c8)}
+#page-details .welcome .tag{color:#e3e8ff}
+#page-details .welcome:after{border-color:#ffffff30}
+@media(max-width:700px){
+  .nav button.active{box-shadow:inset 3px 0 0 var(--blue)}
+}
+
+
+.doc-list{display:grid;gap:8px;margin-top:9px}.doc-card{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e9edf4;border-radius:10px;padding:10px 12px;background:#fbfcff}.doc-meta{display:flex;align-items:center;gap:9px;min-width:0}.doc-icon{width:31px;height:31px;border-radius:9px;background:#edf2ff;display:grid;place-items:center;flex:0 0 auto}.doc-meta b{display:block;font-size:10px;overflow-wrap:anywhere}.doc-meta small{display:block;color:#98a2b3;font-size:9px;margin-top:3px}.doc-actions{display:flex;gap:6px;flex:0 0 auto}.doc-actions button{border:1px solid #e5eaf2;background:#fff;color:#536481;border-radius:7px;padding:6px 8px;font-size:9px;cursor:pointer}.doc-actions button:hover{border-color:#9db0ed;color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">S</div><div><strong>SkillBridge</strong><small>CONNECT • GROW • SUCCEED</small></div></div>
+ <div class="nav-label">STUDENT WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="details"><span class="ico">◫</span><span class="navtext">Student Details</span></button>
+  <button data-page="portfolio"><span class="ico">▤</span><span class="navtext">My Portfolio</span></button>
+  <button data-page="analysis"><span class="ico">◉</span><span class="navtext">Skill Analysis</span></button>
+  <button data-page="learning"><span class="ico">⌁</span><span class="navtext">Skill Development</span></button>
+  <button data-page="opportunities"><span class="ico">▣</span><span class="navtext">Internships & Jobs</span></button>
+ </nav>
+ <div class="side-bottom">
+  <div class="help-card"><b>Make your next move</b><p>Build skills that connect your classroom learning with industry needs.</p><button onclick="showPage('learning')">View learning plan →</button></div>
+  <div class="profile-mini"><div class="avatar" id="sideAvatar">AS</div><div><b id="sideName">Ananya S.</b><small>Student account</small></div></div>
+ </div>
+</aside>
+<main class="main">
+ <div class="topbar"><div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumbName">Student Details</b></div><div class="top-right"><span class="status" id="apiStatus"><i></i> Backend checking…</span><div class="api-auth-bar"><button id="accountButton">Sign in / Register</button><button id="logoutButton" style="display:none">Sign out</button></div><button class="bell" title="Notifications" onclick="toast('You are all caught up!')">♧</button></div></div>
+
+ <section class="page active" id="page-details">
+  <div class="page-head"><div><div class="eyebrow">01 / STUDENT PROFILE</div><h1>Let's get to know you.</h1><p class="sub">Your journey starts with your academic background, interests and career goals.</p></div><div class="step-chip"><b>Step 1 of 5</b> &nbsp;·&nbsp; Profile setup</div></div>
+  <div class="grid two">
+   <div class="card"><div class="card-title"><h3>Personal & academic details</h3><span class="pill">PROFILE</span></div>
+    <form id="profileForm"><div class="form-grid">
+     <div class="field"><label>Full name</label><input id="name" value="Ananya S." required></div>
+     <div class="field"><label>Email address</label><input id="email" type="email" value="ananya.student@example.com" required></div>
+     <div class="field"><label>College / Institution</label><input id="college" value="Sri Krishna College of Engineering"></div>
+     <div class="field"><label>Department</label><select id="department"><option>Computer Science and Engineering</option><option>Information Technology</option><option>Electronics and Communication</option><option>Electrical and Electronics</option><option>Mechanical Engineering</option><option>Other</option></select></div>
+     <div class="field"><label>Current year</label><select id="year"><option>2nd Year</option><option>1st Year</option><option>3rd Year</option><option>Final Year</option></select></div>
+     <div class="field"><label>Expected graduation</label><select id="graduation"><option>2028</option><option>2027</option><option>2029</option><option>2030</option></select></div>
+     <div class="field"><label>Area of interest</label><select id="interest"><option>Web Development</option><option>Artificial Intelligence</option><option>Data Science</option><option>Cybersecurity</option><option>Cloud Computing</option><option>UI / UX Design</option></select></div>
+     <div class="field"><label>Career goal</label><select id="goal"><option>Software Developer</option><option>AI / ML Engineer</option><option>Data Analyst</option><option>Cybersecurity Analyst</option><option>Cloud Engineer</option><option>Product Designer</option></select></div>
+     <div class="field full"><label>About you</label><textarea id="about">I enjoy solving problems and building useful digital products. I want to strengthen my technical skills and gain practical industry experience.</textarea><span class="hint">A short introduction helps create a more relevant learning path.</span></div>
+    </div><div class="actions"><button type="button" class="btn secondary" onclick="toast('Your entered details are kept in this demo page.')">Save draft</button><button class="btn" type="submit">Save profile & continue →</button></div></form>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="welcome"><div class="tag">YOUR CAREER JOURNEY STARTS HERE</div><h2>Turn your potential into possibilities.</h2><p>One connected space to understand your skills, grow with purpose and meet industry opportunities.</p><div class="bubble">✦</div></div>
+    <div class="card"><div class="card-title"><h3>Profile snapshot</h3><span class="pill green">IN PROGRESS</span></div><div class="info-line"><span>Student</span><b id="snapName">Ananya S.</b></div><div class="info-line"><span>Department</span><b id="snapDept">Computer Science & Engineering</b></div><div class="info-line"><span>Interested in</span><b id="snapInterest">Web Development</b></div><div class="info-line"><span>Career goal</span><b id="snapGoal">Software Developer</b></div></div>
+    <div class="card" style="background:#f9fbff"><div class="card-title"><h3>What happens next?</h3><span class="muted">Your pathway</span></div><div class="info-line"><span>01</span><b>Build your student profile</b></div><div class="info-line"><span>02</span><b>Discover strengths & gaps</b></div><div class="info-line"><span>03</span><b>Follow a learning roadmap</b></div><div class="info-line"><span>04</span><b>Explore industry opportunities</b></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="page-portfolio">
+  <div class="page-head"><div><div class="eyebrow">02 / STUDENT PORTFOLIO</div><h1>Your achievements. Your proof. Your next opportunity.</h1><p class="sub">Upload your resume, certificates and project evidence. Build one verified-looking portfolio view that an industry recruiter can review.</p></div><div class="step-chip"><b>Step 2 of 5</b> &nbsp;·&nbsp; My portfolio</div></div>
+  <div class="grid three" style="margin-bottom:17px">
+   <div class="card metric"><div class="metric-top"><span class="muted">Resume</span><span class="metric-icon">📄</span></div><strong id="resumeStatus">Not added</strong><small>Upload your latest CV / resume</small></div>
+   <div class="card metric"><div class="metric-top"><span class="muted">Certificates</span><span class="metric-icon">🏅</span></div><strong id="certificateCount">0 files</strong><small>Courses, workshops and achievements</small></div>
+   <div class="card metric"><div class="metric-top"><span class="muted">Projects & evidence</span><span class="metric-icon">🗂️</span></div><strong id="projectFileCount">0 files</strong><small>Project reports, demos and proof</small></div>
+  </div>
+  <div class="grid two">
+   <div class="grid" style="align-content:start">
+    <div class="card">
+     <div class="card-title"><div><h3>01 · Upload your documents</h3><p class="muted" style="margin:5px 0 0">Choose files from your device. They appear below as portfolio attachments.</p></div><span class="pill green">STUDENT UPLOADS</span></div>
+     <div class="field" style="margin-bottom:16px"><label>Resume / CV <span class="pill">PDF recommended</span></label><input id="resumeUpload" type="file" accept=".pdf,.doc,.docx" style="background:#fff"><span class="hint">Upload one current resume. Recruiters can open the attached file in this demo view.</span><div id="resumeName" class="doc-list"><span class="muted">No resume selected yet.</span></div></div>
+     <div class="field" style="margin-bottom:16px"><label>Certificates & achievements</label><input id="certificateUpload" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple style="background:#fff"><span class="hint">Add course certificates, hackathon participation, awards or workshop proof.</span><div id="certificateNames" class="doc-list"><span class="muted">No certificates selected yet.</span></div></div>
+     <div class="field"><label>Project documents & work samples</label><input id="projectUpload" type="file" accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx,.zip" multiple style="background:#fff"><span class="hint">Add project reports, screenshots, presentations or other supporting evidence.</span><div id="projectNames" class="doc-list"><span class="muted">No project files selected yet.</span></div></div>
+     <div class="actions"><button class="btn secondary" type="button" onclick="clearPortfolioFiles()">Clear selected files</button><button class="btn" type="button" onclick="savePortfolio()">Save portfolio view</button></div>
+     <p class="hint" style="margin-top:12px">Prototype note: files are selected and previewed in this browser session only. A real deployment needs secure storage, access controls and recruiter authentication.</p>
+    </div>
+    <div class="card">
+     <div class="card-title"><div><h3>02 · Projects, skills & achievements <span class="pill" id="portfolioItemCount">0 items</span></h3><p class="muted" style="margin:5px 0 0">Add context so companies understand what you have built and learned.</p></div><span class="pill orange">PROFILE DETAILS</span></div>
+     <div class="form-grid">
+      <div class="field"><label>Project / achievement title</label><input id="projectTitle" placeholder="e.g. Smart Attendance System"></div>
+      <div class="field"><label>Your role</label><input id="projectRole" placeholder="e.g. Frontend developer"></div>
+      <div class="field full"><label>Short description</label><textarea id="projectSummary" placeholder="What problem did you solve? Which tools or skills did you use?"></textarea></div>
+      <div class="field"><label>Achievement / certification name</label><input id="achievement" placeholder="e.g. Python course completion"></div>
+      <div class="field"><label>Year</label><input id="achievementYear" placeholder="e.g. 2026"></div>
+      <div class="field full"><label>GitHub / LinkedIn / portfolio URL</label><input id="portfolioUrl" type="url" placeholder="https://..."></div>
+     </div>
+     <div class="actions"><button class="btn teal" type="button" onclick="addPortfolioItem()">＋ Add to my portfolio</button></div>
+     <div id="portfolioItems" class="roadmap" style="margin-top:16px"><div id="portfolioEmpty" class="skill-note">Your added projects and achievements will appear here.</div></div>
+    </div>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="card" style="border-top:4px solid var(--teal)">
+     <div class="card-title"><div><h3>Industry-facing student profile</h3><p class="muted" style="margin:5px 0 0">This is the portfolio presentation recruiters would review.</p></div><span class="pill green">PREVIEW</span></div>
+     <div style="display:flex;gap:12px;align-items:center;margin-bottom:17px"><div class="avatar" id="portfolioAvatar" style="width:48px;height:48px;font-size:15px">AS</div><div><b id="portfolioStudentName" style="font-size:14px">Ananya S.</b><div class="muted" id="portfolioStudentGoal" style="margin-top:4px">Aspiring Software Developer</div><div class="muted" id="portfolioStudentCollege" style="margin-top:3px">Sri Krishna College of Engineering</div></div></div>
+     <div class="info-line"><span>Department</span><b id="portfolioStudentDept">Computer Science and Engineering</b></div>
+     <div class="info-line"><span>Area of interest</span><b id="portfolioStudentInterest">Web Development</b></div>
+     <div class="info-line"><span>Documents attached</span><b id="portfolioDocTotal">0</b></div>
+     <div class="info-line"><span>Portfolio status</span><b id="portfolioVisibility" style="color:#159b7f">Private preview</b></div>
+     <label style="display:flex;gap:9px;align-items:flex-start;margin-top:17px;font-size:11px;color:#59677d;line-height:1.5"><input id="industryShare" type="checkbox" style="accent-color:var(--teal);margin-top:2px"> Make this profile visible in the industry recruiter preview (demo only)</label>
+     <button class="btn teal" style="width:100%;margin-top:15px" type="button" onclick="toggleIndustryPreview()">Update industry visibility</button>
+    </div>
+    <div class="card">
+     <div class="card-title"><h3>Documents shown to recruiters</h3><span class="pill">LIVE PREVIEW</span></div>
+     <div id="industryDocuments" class="doc-list"><div class="skill-note" style="margin:0">Your uploaded resume, certificates and project files will be listed here for the recruiter preview.</div></div>
+    </div>
+    <div class="welcome" style="background:linear-gradient(120deg,#117d78,#19a995)"><div class="tag">YOUR WORK CAN OPEN DOORS</div><h2>Show what you can do.</h2><p>A complete portfolio helps industry teams understand your skills beyond marks and course titles.</p><div class="bubble">↗</div></div>
+   </div>
+  </div>
+  <p class="footer-note">Demo note: “Industry visibility” changes this local preview only. It does not publish documents or connect to real companies.</p>
+ </section>
+
+ <section class="page" id="page-analysis">
+  <div class="page-head"><div><div class="eyebrow">03 / SKILL INTELLIGENCE</div><h1>Your skills, made visible.</h1><p class="sub">Understand your current strengths and identify areas to improve for your chosen career path.</p></div><div class="step-chip"><b>Step 3 of 5</b> &nbsp;·&nbsp; Skill analysis</div></div>
+  <div class="grid three" style="margin-bottom:17px"><div class="card metric"><div class="metric-top"><span class="muted">Overall skill readiness</span><span class="metric-icon">✧</span></div><strong>68<span style="font-size:14px;color:#8793a7">/100</span></strong><small class="positive">↑ Demo readiness score</small></div><div class="card metric"><div class="metric-top"><span class="muted">Skills assessed</span><span class="metric-icon">⌘</span></div><strong>06</strong><small>Technical & professional skills</small></div><div class="card metric"><div class="metric-top"><span class="muted">Priority improvement</span><span class="metric-icon">◎</span></div><strong style="font-size:20px">Backend</strong><small>Recommended focus area</small></div></div>
+  <div class="grid two">
+   <div class="card"><div class="card-title"><h3>Skill strength overview</h3><span class="muted">Illustrative assessment</span></div>
+    <div class="barrow"><label>Programming</label><div class="bar"><span style="width:82%"></span></div><b>82%</b></div>
+    <div class="barrow"><label>HTML & CSS</label><div class="bar"><span class="green" style="width:88%"></span></div><b>88%</b></div>
+    <div class="barrow"><label>Database</label><div class="bar"><span style="width:61%"></span></div><b>61%</b></div>
+    <div class="barrow"><label>Backend</label><div class="bar"><span class="orange" style="width:42%"></span></div><b>42%</b></div>
+    <div class="barrow"><label>Communication</label><div class="bar"><span class="green" style="width:76%"></span></div><b>76%</b></div>
+    <div class="barrow"><label>Problem solving</label><div class="bar"><span style="width:70%"></span></div><b>70%</b></div>
+    <div class="skill-note"><b>What this means:</b> Your sample profile shows a good foundation in frontend skills. Strengthening backend development and database concepts may help you move toward your software developer goal.</div>
+   </div>
+   <div class="card"><div class="card-title"><h3>Strengths & skill gaps</h3><span class="pill orange">FOCUS AREAS</span></div>
+    <div style="margin-bottom:17px"><span class="pill green">YOUR STRENGTHS</span><div style="font-size:12px;font-weight:700;margin:10px 0 5px">HTML & CSS · Programming</div><p class="muted" style="line-height:1.6">Build on your current foundation by creating responsive interfaces and small projects.</p></div>
+    <div style="height:1px;background:var(--line);margin:15px 0"></div>
+    <div><span class="pill orange">SKILLS TO DEVELOP</span><div style="font-size:12px;font-weight:700;margin:10px 0 5px">Backend · Database</div><p class="muted" style="line-height:1.6">Practice server-side concepts, APIs and database operations through guided projects.</p></div>
+    <button class="btn teal" style="width:100%;margin-top:18px" onclick="showPage('learning')">Explore my learning roadmap →</button>
+   </div>
+  </div>
+  <p class="footer-note">Demo note: Skill scores are sample values for prototype demonstration, not results of a live AI assessment.</p>
+ </section>
+
+ <section class="page" id="page-learning">
+  <div class="page-head"><div><div class="eyebrow">04 / PERSONALIZED LEARNING</div><h1>A roadmap built around your goals.</h1><p class="sub">A suggested sequence of learning activities to help close the skill gaps identified in your profile.</p></div><div class="step-chip"><b>Step 4 of 5</b> &nbsp;·&nbsp; Skill development</div></div>
+  <div class="grid two">
+   <div class="card"><div class="card-title"><h3>Your learning roadmap</h3><span class="pill">4 ACTIVITIES</span></div><div class="progress-head"><span class="muted">Your progress</span><b id="progressText">0% completed</b></div><div class="progress-track"><span id="progressBar" style="width:0%"></span></div>
+    <div class="roadmap" style="margin-top:18px">
+     <div class="road-item"><div class="road-num">01</div><div><h4>Strengthen database fundamentals</h4><p>Learn SQL queries, relational concepts and database design. <span class="pill">FOUNDATION</span></p></div><input type="checkbox" class="task" aria-label="Complete database fundamentals"></div>
+     <div class="road-item"><div class="road-num">02</div><div><h4>Learn backend development</h4><p>Understand server-side programming, routing and REST APIs. <span class="pill">HIGH PRIORITY</span></p></div><input type="checkbox" class="task" aria-label="Complete backend development"></div>
+     <div class="road-item"><div class="road-num">03</div><div><h4>Build a full-stack mini project</h4><p>Connect a frontend interface to a backend and database. <span class="pill">PROJECT</span></p></div><input type="checkbox" class="task" aria-label="Complete full stack project"></div>
+     <div class="road-item"><div class="road-num">04</div><div><h4>Prepare your portfolio & resume</h4><p>Document projects, skills and achievements for applications. <span class="pill">CAREER READY</span></p></div><input type="checkbox" class="task" aria-label="Complete portfolio and resume"></div>
+    </div>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><div class="card-title"><h3>Why this roadmap?</h3><span class="metric-icon">✦</span></div><p class="muted" style="line-height:1.7">The suggested activities connect your skill-gap analysis with practical learning. Completing projects gives you evidence of skills you can share with recruiters.</p><div class="info-line"><span>Learning focus</span><b>Backend & database</b></div><div class="info-line"><span>Suggested outcome</span><b>Full-stack mini project</b></div><div class="info-line"><span>Next milestone</span><b>Portfolio ready</b></div></div>
+    <div class="welcome" style="background:linear-gradient(120deg,#117d78,#19a995)"><div class="tag">SMALL STEPS. REAL PROGRESS.</div><h2>Learn it. Build it. Show it.</h2><p>Track your progress as you turn learning into practical experience.</p><div class="bubble">↗</div></div>
+    <div class="card"><div class="card-title"><h3>Helpful project idea</h3><span class="pill green">PRACTICE</span></div><b style="font-size:12px">Student Task Manager</b><p class="muted" style="line-height:1.6">Create a simple app where students can add tasks, update their status and store data. This can help you practise frontend, backend and database skills together.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="page-opportunities">
+  <div class="page-head"><div><div class="eyebrow">05 / INDUSTRY CONNECTION</div><h1>Take the next step into industry.</h1><p class="sub">Explore sample internships and entry-level opportunities aligned with your interests and developing skills.</p></div><div class="step-chip"><b>Step 5 of 5</b> &nbsp;·&nbsp; Opportunities</div></div>
+  <div class="grid three" style="margin-bottom:17px"><div class="card metric"><div class="metric-top"><span class="muted">Suggested opportunities</span><span class="metric-icon">▣</span></div><strong>12</strong><small>Sample matching opportunities</small></div><div class="card metric"><div class="metric-top"><span class="muted">Profile alignment</span><span class="metric-icon">◎</span></div><strong>78%</strong><small class="positive">Based on demo profile</small></div><div class="card metric"><div class="metric-top"><span class="muted">Applications</span><span class="metric-icon">↗</span></div><strong id="appliedCount">00</strong><small>Applied in this demo session</small></div></div>
+  <div class="card"><div class="card-title"><div><h3>Opportunities for you</h3><p class="muted" style="margin:5px 0 0">Example listings for prototype demonstration</p></div><span class="pill green">MATCHED</span></div>
+   <div class="filters" style="margin-bottom:17px"><button class="filter active" data-filter="all">All opportunities</button><button class="filter" data-filter="internship">Internships</button><button class="filter" data-filter="entry">Entry-level roles</button></div>
+   <div class="opp" id="opportunityList">
+    <div class="opp-card" data-kind="internship"><div class="company-logo">N</div><div><h4>Frontend Developer Intern</h4><p>NovaTech Solutions · Remote / Hybrid</p><span class="pill">Web Development</span><button class="btn small" onclick="apply(this)">View & apply</button></div><div class="match">92%<div class="muted" style="font-weight:500;margin-top:4px">Profile match</div></div></div>
+    <div class="opp-card" data-kind="internship"><div class="company-logo" style="background:#e8f8f5;color:#159b83">D</div><div><h4>Software Engineering Intern</h4><p>DataSpring Labs · On-site</p><span class="pill">Software Engineering</span><button class="btn small" onclick="apply(this)">View & apply</button></div><div class="match">86%<div class="muted" style="font-weight:500;margin-top:4px">Profile match</div></div></div>
+    <div class="opp-card" data-kind="entry"><div class="company-logo" style="background:#fff3e7;color:#bd8138">A</div><div><h4>Junior Web Developer</h4><p>Arcline Digital · Hybrid</p><span class="pill">Frontend Development</span><button class="btn small" onclick="apply(this)">View & apply</button></div><div class="match">78%<div class="muted" style="font-weight:500;margin-top:4px">Profile match</div></div></div>
+    <div class="opp-card" data-kind="internship"><div class="company-logo" style="background:#f3edff;color:#7956bd">C</div><div><h4>Backend Development Intern</h4><p>CodeCraft Studio · Remote</p><span class="pill">Backend & APIs</span><button class="btn small" onclick="apply(this)">View & apply</button></div><div class="match">72%<div class="muted" style="font-weight:500;margin-top:4px">Profile match</div></div></div>
+   </div><div class="empty" id="emptyMessage">No opportunities in this category.</div>
+  </div>
+  <p class="footer-note">Demo note: Company names, roles and match percentages are illustrative. No real vacancies or applications are connected to this prototype.</p>
+ </section>
+ <p class="footer-note">SKILLBRIDGE · Academia–Industry Collaboration Portal · SIH26044 concept prototype</p>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<style>
+.api-auth{position:fixed;inset:0;background:#17243b99;z-index:50;display:none;place-items:center;padding:18px}
+.api-auth.open{display:grid}.api-auth-card{width:min(430px,100%);background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #17243b44}
+.api-auth-card h2{margin:0 0 7px;font-size:21px}.api-auth-card p{font-size:12px;color:#77839a;line-height:1.5}
+.api-auth-card .field{margin:12px 0}.api-auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.api-auth-status{font-size:11px;color:#168d78;margin-top:10px;min-height:16px}
+.api-auth-bar{display:flex;gap:8px;align-items:center}.api-auth-bar button{border:1px solid #e8edf4;background:#fff;border-radius:9px;padding:8px 11px;font-size:11px;cursor:pointer;color:#536481}
+.api-auth-bar .connected{color:#168d78}.api-auth-hint{font-size:10px;color:#77839a}
+</style>
+<div class="api-auth" id="apiAuth">
+ <div class="api-auth-card">
+  <div class="eyebrow">SKILLBRIDGE ACCOUNT</div><h2 id="authHeading">Sign in to SkillBridge</h2>
+  <p>Sign in to save your profile, portfolio documents and learning progress to the Node.js backend.</p>
+  <div class="field"><label>Email address</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password"></div>
+  <div class="field" id="authNameWrap" style="display:none"><label>Full name</label><input id="authName" placeholder="Your full name" autocomplete="name"></div>
+  <div class="api-auth-actions">
+   <button class="btn" id="authSubmit" type="button">Sign in</button>
+   <button class="btn secondary" id="authToggle" type="button">Create account</button>
+   <button class="btn secondary" id="authClose" type="button">Continue in demo mode</button>
+  </div>
+  <div class="api-auth-status" id="authMessage" role="status" aria-live="polite"></div>
+  <div class="api-auth-hint">Demo mode remains available without an account. Never use a password you use elsewhere.</div>
+ </div>
+</div>
+
+<script>
+const pageTitles={details:'Student Details',portfolio:'My Portfolio',analysis:'Skill Analysis',learning:'Skill Development',opportunities:'Internships & Jobs'};
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.getElementById('crumbName').textContent=pageTitles[name];window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
+document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('name').value.trim()||'Student';document.getElementById('snapName').textContent=name;document.getElementById('sideName').textContent=name;document.getElementById('sideAvatar').textContent=name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();document.getElementById('snapDept').textContent=document.getElementById('department').value;document.getElementById('snapInterest').textContent=document.getElementById('interest').value;document.getElementById('snapGoal').textContent=document.getElementById('goal').value;updatePortfolioIdentity();toast('Profile saved in this demo! Add your resume and certificates next.');setTimeout(()=>showPage('portfolio'),650)});
+function updateProgress(){const tasks=[...document.querySelectorAll('.task')];const done=tasks.filter(t=>t.checked).length;const pct=Math.round(done/tasks.length*100);document.getElementById('progressText').textContent=pct+'% completed';document.getElementById('progressBar').style.width=pct+'%';if(done===tasks.length)toast('Great work! You completed the sample roadmap.')}
+document.querySelectorAll('.task').forEach(t=>t.addEventListener('change',updateProgress));
+document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');let visible=0;document.querySelectorAll('.opp-card').forEach(card=>{const show=btn.dataset.filter==='all'||card.dataset.kind===btn.dataset.filter;card.style.display=show?'grid':'none';if(show)visible++});document.getElementById('emptyMessage').style.display=visible?'none':'block'}));
+
+const portfolioFiles={resume:[],certificates:[],projects:[]};
+function niceSize(bytes){if(bytes<1024)return bytes+' B';if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';return (bytes/1048576).toFixed(1)+' MB'}
+function renderFileGroup(key,outputId,emptyText){
+ const wrap=document.getElementById(outputId),files=portfolioFiles[key];if(!wrap)return;
+ wrap.replaceChildren();
+ if(!files.length){const empty=document.createElement('span');empty.className='muted';empty.textContent=emptyText;wrap.append(empty);return;}
+ files.forEach((file,index)=>{
+  const card=document.createElement('div');card.className='doc-card';
+  const meta=document.createElement('div');meta.className='doc-meta';
+  const ico=document.createElement('div');ico.className='doc-icon';ico.textContent=file.type.startsWith('image/')?'🖼️':(file.type==='application/pdf'?'📕':'📄');
+  const info=document.createElement('div');const name=document.createElement('b');name.textContent=file.name;const size=document.createElement('small');size.textContent=niceSize(file.size);info.append(name,size);meta.append(ico,info);
+  const actions=document.createElement('div');actions.className='doc-actions';
+  const view=document.createElement('button');view.type='button';view.textContent='View';view.onclick=()=>{const url=URL.createObjectURL(file);window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>{portfolioFiles[key].splice(index,1);renderAllPortfolioFiles()};actions.append(view,remove);card.append(meta,actions);wrap.append(card);
+ });
+}
+function renderAllPortfolioFiles(){
+ renderFileGroup('resume','resumeName','No resume selected yet.');renderFileGroup('certificates','certificateNames','No certificates selected yet.');renderFileGroup('projects','projectNames','No project files selected yet.');
+ const resume=portfolioFiles.resume.length;document.getElementById('resumeStatus').textContent=resume?'Added':'Not added';document.getElementById('certificateCount').textContent=portfolioFiles.certificates.length+' files';document.getElementById('projectFileCount').textContent=portfolioFiles.projects.length+' files';
+ const all=[...portfolioFiles.resume,...portfolioFiles.certificates,...portfolioFiles.projects];document.getElementById('portfolioDocTotal').textContent=all.length;
+ const industry=document.getElementById('industryDocuments');industry.replaceChildren();
+ if(!all.length){const empty=document.createElement('div');empty.className='skill-note';empty.style.margin='0';empty.textContent='Your uploaded resume, certificates and project files will be listed here for the recruiter preview.';industry.append(empty)}
+ all.forEach(file=>{const item=document.createElement('div');item.className='doc-card';const meta=document.createElement('div');meta.className='doc-meta';const ico=document.createElement('div');ico.className='doc-icon';ico.textContent=file.type.startsWith('image/')?'🖼️':(file.type==='application/pdf'?'📕':'📄');const info=document.createElement('div');const title=document.createElement('b');title.textContent=file.name;const size=document.createElement('small');size.textContent=niceSize(file.size)+' · '+(portfolioFiles.resume.includes(file)?'Resume':portfolioFiles.certificates.includes(file)?'Certificate':'Project evidence');info.append(title,size);meta.append(ico,info);item.append(meta);industry.append(item)});
+}
+document.getElementById('resumeUpload').addEventListener('change',e=>{portfolioFiles.resume=Array.from(e.target.files).slice(0,1);renderAllPortfolioFiles()});
+document.getElementById('certificateUpload').addEventListener('change',e=>{portfolioFiles.certificates.push(...Array.from(e.target.files));e.target.value='';renderAllPortfolioFiles()});
+document.getElementById('projectUpload').addEventListener('change',e=>{portfolioFiles.projects.push(...Array.from(e.target.files));e.target.value='';renderAllPortfolioFiles()});
+function savePortfolio(){updatePortfolioIdentity();renderAllPortfolioFiles();toast('Portfolio view updated in this browser session.');}
+function clearPortfolioFiles(){portfolioFiles.resume=[];portfolioFiles.certificates=[];portfolioFiles.projects=[];['resumeUpload','certificateUpload','projectUpload'].forEach(id=>document.getElementById(id).value='');renderAllPortfolioFiles();toast('Selected files cleared.');}
+function updatePortfolioIdentity(){
+ const name=document.getElementById('name').value.trim()||'Student';const initials=name.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+ document.getElementById('portfolioAvatar').textContent=initials;document.getElementById('portfolioStudentName').textContent=name;document.getElementById('portfolioStudentGoal').textContent='Aspiring '+document.getElementById('goal').value;document.getElementById('portfolioStudentCollege').textContent=document.getElementById('college').value||'College / Institution';document.getElementById('portfolioStudentDept').textContent=document.getElementById('department').value;document.getElementById('portfolioStudentInterest').textContent=document.getElementById('interest').value;
+}
+function toggleIndustryPreview(){const visible=document.getElementById('industryShare').checked;document.getElementById('portfolioVisibility').textContent=visible?'Visible in demo preview':'Private preview';document.getElementById('portfolioVisibility').style.color=visible?'#159b7f':'#b77a2d';toast(visible?'Industry recruiter preview enabled in this demo.':'Industry recruiter preview set to private.');}
+document.getElementById('name').addEventListener('input',updatePortfolioIdentity);document.getElementById('college').addEventListener('input',updatePortfolioIdentity);document.getElementById('department').addEventListener('change',updatePortfolioIdentity);document.getElementById('interest').addEventListener('change',updatePortfolioIdentity);document.getElementById('goal').addEventListener('change',updatePortfolioIdentity);
+renderAllPortfolioFiles();updatePortfolioIdentity();
+function addPortfolioItem(){
+ const title=document.getElementById('projectTitle').value.trim();
+ const role=document.getElementById('projectRole').value.trim();
+ const summary=document.getElementById('projectSummary').value.trim();
+ const achievement=document.getElementById('achievement').value.trim();
+ const year=document.getElementById('achievementYear').value.trim();
+ const url=document.getElementById('portfolioUrl').value.trim();
+ if(!title&&!achievement&&!url){toast('Add a project, achievement or portfolio link first.');return;}
+ const wrap=document.getElementById('portfolioItems');
+ const empty=document.getElementById('portfolioEmpty'); if(empty)empty.remove();
+ const item=document.createElement('div'); item.className='road-item';
+ const num=document.createElement('div'); num.className='road-num'; num.textContent=wrap.querySelectorAll('.road-item').length+1;
+ const body=document.createElement('div');
+ const heading=document.createElement('h4'); heading.textContent=title||achievement||'Portfolio link';
+ const desc=document.createElement('p'); desc.textContent=[role,summary,achievement&&('Achievement: '+achievement),year&&('Year: '+year),url].filter(Boolean).join(' · ')||'Added to student portfolio';
+ body.append(heading,desc); item.append(num,body); wrap.append(item);
+ document.getElementById('portfolioItemCount').textContent=wrap.querySelectorAll('.road-item').length+' items';
+ ['projectTitle','projectRole','projectSummary','achievement','achievementYear','portfolioUrl'].forEach(id=>document.getElementById(id).value='');
+ toast('Added to your portfolio.');
+}
+
+let applied=0;function apply(button){if(button.dataset.applied==='yes'){toast('You have already marked this sample role as applied.');return}button.dataset.applied='yes';button.textContent='Applied ✓';button.classList.remove('btn');button.classList.add('btn','secondary');applied++;document.getElementById('appliedCount').textContent=String(applied).padStart(2,'0');toast('Sample application recorded in this demo only.')}
+</script>
+
+<script>
+(() => {
+ const API='/api';
+ let token=localStorage.getItem('skillbridge_token')||'';
+ let registerMode=false;
+ const $=id=>document.getElementById(id);
+ const auth=$('apiAuth');
+ const status=$('apiStatus');
+ const account=$('accountButton');
+ const logout=$('logoutButton');
+ const headers=()=>token?{'Authorization':'Bearer '+token}:{};
+ async function request(path,options={}) {
+   const h={...(options.headers||{}),...headers()};
+   if(options.body && !(options.body instanceof FormData)) h['Content-Type']='application/json';
+   const response=await fetch(API+path,{...options,headers:h});
+   const data=await response.json().catch(()=>({message:'Unexpected server response'}));
+   if(!response.ok) throw new Error(data.message||'Request failed');
+   return data;
+ }
+ function setAuth(nextToken,user){
+   token=nextToken||''; if(token)localStorage.setItem('skillbridge_token',token);else localStorage.removeItem('skillbridge_token');
+   account.textContent=user?'Signed in: '+user.name:'Sign in / Register';
+   logout.style.display=user?'inline-block':'none';
+   status.innerHTML=user?'<i></i> Connected account':'<i></i> Demo / guest mode';
+   status.classList.toggle('connected',!!user);
+ }
+ function showAuth(){auth.classList.add('open');$('authMessage').textContent='';}
+ function closeAuth(){auth.classList.remove('open');}
+ account.addEventListener('click',showAuth);
+ $('authClose').addEventListener('click',closeAuth);
+ $('authToggle').addEventListener('click',()=>{
+   registerMode=!registerMode;
+   $('authHeading').textContent=registerMode?'Create your SkillBridge account':'Sign in to SkillBridge';
+   $('authNameWrap').style.display=registerMode?'grid':'none';
+   $('authSubmit').textContent=registerMode?'Create account':'Sign in';
+   $('authToggle').textContent=registerMode?'I already have an account':'Create account';
+   $('authPassword').autocomplete=registerMode?'new-password':'current-password';
+ });
+ $('authSubmit').addEventListener('click',async()=>{
+   const email=$('authEmail').value.trim(),password=$('authPassword').value;
+   try{
+     $('authMessage').textContent='Connecting…';
+     const data=await request(registerMode?'/auth/register':'/auth/login',{
+       method:'POST',body:JSON.stringify({email,password,name:$('authName').value.trim()})
+     });
+     setAuth(data.token,data.user);closeAuth();toast('Welcome to SkillBridge, '+data.user.name+'!');
+     await loadSavedProfile();await loadRoadmap();
+   }catch(e){$('authMessage').textContent=e.message;}
+ });
+ logout.addEventListener('click',()=>{setAuth(null,null);toast('Signed out.');});
+ async function loadSavedProfile(){
+   if(!token)return;
+   try{
+     const {profile}=await request('/profile');
+     if(!profile)return;
+     for(const [key,id] of Object.entries({name:'name',email:'email',college:'college',department:'department',year:'year',graduation:'graduation',interest:'interest',goal:'goal',about:'about'})){
+       if(profile[key]!=null && $(id)) $(id).value=profile[key];
+     }
+     if(typeof updatePortfolioIdentity==='function')updatePortfolioIdentity();
+     $('snapName').textContent=profile.name||'Student';
+     $('snapDept').textContent=profile.department||'Not set';
+     $('snapInterest').textContent=profile.interest||'Not set';
+     $('snapGoal').textContent=profile.goal||'Not set';
+   }catch(e){console.warn('Could not load profile:',e.message);}
+ }
+ $('profileForm').addEventListener('submit',async()=>{
+   if(!token)return;
+   const profile={};
+   ['name','email','college','department','year','graduation','interest','goal','about'].forEach(k=>profile[k]=$(k).value);
+   try{await request('/profile',{method:'PUT',body:JSON.stringify(profile)});toast('Profile saved to the backend.');}
+   catch(e){toast('Backend save failed: '+e.message);}
+ });
+ async function loadRoadmap(){
+   if(!token)return;
+   try{
+     const data=await request('/roadmap');
+     document.querySelectorAll('.task').forEach((box,i)=>{const item=data.items[i];if(item)box.checked=!!item.completed;});
+     if(typeof updateProgress==='function')updateProgress();
+   }catch(e){console.warn(e.message);}
+ }
+ document.querySelectorAll('.task').forEach((box,i)=>box.addEventListener('change',async()=>{
+   if(!token)return;
+   try{await request('/roadmap/'+(i+1),{method:'PATCH',body:JSON.stringify({completed:box.checked})});}
+   catch(e){toast('Could not save progress: '+e.message);}
+ }));
+ // Upload selected portfolio files to private server storage when the user saves the portfolio.
+ const originalSave=window.savePortfolio;
+ window.savePortfolio=async function(){
+   if(typeof originalSave==='function')originalSave();
+   if(!token){toast('Sign in to store portfolio files on the server.');return;}
+   const groups=[['resume','resumeUpload'],['certificates','certificateUpload'],['projects','projectUpload']];
+   for(const [category,inputId] of groups){
+     const files=$(inputId).files;
+     for(const file of files){
+       const form=new FormData();form.append('file',file);form.append('category',category);
+       try{await request('/portfolio/files',{method:'POST',body:form});}
+       catch(e){toast('Upload failed: '+e.message);return;}
+     }
+   }
+   try{const data=await request('/portfolio/files');toast('Portfolio stored securely ('+data.files.length+' files).');}
+   catch(e){toast('Files uploaded, but list could not refresh.');}
+ };
+ // Save sample opportunity applications to the signed-in user's account.
+ const originalApply=window.apply;
+ window.apply=async function(button){
+   if(typeof originalApply==='function')originalApply(button);
+   if(!token)return;
+   const card=button.closest('.opp-card');
+   try{await request('/applications',{method:'POST',body:JSON.stringify({
+     role:card.querySelector('h4').textContent,
+     company:card.querySelector('p').textContent.split('·')[0].trim()
+   })});}
+   catch(e){toast('Application demo updated locally; backend save failed: '+e.message);}
+ };
+ async function checkBackend(){
+   try{await request('/health');status.innerHTML='<i></i> Backend online';}
+   catch(e){status.innerHTML='<i></i> Start Node.js backend';}
+ }
+ async function init(){
+   await checkBackend();
+   if(token){
+     try{const me=await request('/auth/me');setAuth(token,me.user);await loadSavedProfile();await loadRoadmap();}
+     catch(e){setAuth(null,null);}
+   }else setAuth(null,null);
+ }
+ init();
+})();
+</script>
+
+</body></html>
+
+
+========================================================================================
+FILE: src/server.js
+========================================================================================
+require('dotenv').config();
+if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32){
+  console.error('Set JWT_SECRET in your .env file to a random secret of at least 32 characters.');
+  process.exit(1);
+}
+const app=require('./app');
+const port=Number(process.env.PORT)||3000;
+app.listen(port,()=>console.log(`SkillBridge is running at http://localhost:${port}`));
+
+
+========================================================================================
+FILE: src/app.js
+========================================================================================
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const multer = require('multer');
+const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
+const cors = require('cors');
+const db = require('./db');
+const {requireAuth}=require('./middleware');
+
+const app=express();
+const uploadDir=path.resolve(process.env.UPLOAD_DIR||'./storage/uploads');
+fs.mkdirSync(uploadDir,{recursive:true});
+app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'}}));
+app.use(cors({origin:process.env.CORS_ORIGIN||'http://localhost:3000'}));
+app.use(express.json({limit:'1mb'}));
+app.use(express.urlencoded({extended:false,limit:'1mb'}));
+const authLimiter=rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false,message:{message:'Too many sign-in attempts. Please try again later.'}});
+const allowedMimes=new Set(['application/pdf','image/png','image/jpeg','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/zip']);
+const storage=multer.diskStorage({
+ destination:(req,file,cb)=>cb(null,uploadDir),
+ filename:(req,file,cb)=>cb(null,crypto.randomUUID())
+});
+const upload=multer({
+ storage,limits:{fileSize:(Number(process.env.MAX_FILE_SIZE_MB)||10)*1024*1024,files:1},
+ fileFilter:(req,file,cb)=>allowedMimes.has(file.mimetype)?cb(null,true):cb(new Error('File type not allowed. Upload PDF, DOC/DOCX, PNG, JPG, PPT/PPTX or ZIP.'))
+});
+const signToken=user=>jwt.sign({id:user.id,email:user.email,role:user.role},process.env.JWT_SECRET,{expiresIn:'7d'});
+const publicUser=user=>({id:user.id,name:user.name,email:user.email,role:user.role});
+const roadmap=[
+ ['Strengthen database fundamentals','Learn SQL queries, relational concepts and database design.'],
+ ['Learn backend development','Understand server-side programming, routing and REST APIs.'],
+ ['Build a full-stack mini project','Connect a frontend interface to a backend and database.'],
+ ['Prepare your portfolio & resume','Document projects, skills and achievements for applications.']
+];
+function ensureUserDefaults(userId){
+ const count=db.prepare('SELECT COUNT(*) n FROM roadmap_items WHERE user_id=?').get(userId).n;
+ if(!count){const insert=db.prepare('INSERT INTO roadmap_items(user_id,position,title,description) VALUES(?,?,?,?)');
+ roadmap.forEach((r,i)=>insert.run(userId,i+1,r[0],r[1]));}
+ const skills=db.prepare('SELECT COUNT(*) n FROM skill_assessments WHERE user_id=?').get(userId).n;
+ if(!skills){const insert=db.prepare('INSERT INTO skill_assessments(user_id,skill,score) VALUES(?,?,?)');
+ [['Programming',82],['HTML & CSS',88],['Database',61],['Backend',42],['Communication',76],['Problem solving',70]].forEach(x=>insert.run(userId,...x));}
+}
+
+app.get('/api/health',(req,res)=>res.json({status:'ok',service:'SkillBridge API',time:new Date().toISOString()}));
+
+app.post('/api/auth/register',authLimiter,async(req,res,next)=>{
+ try{
+  const {name,email,password}=req.body||{};
+  if(typeof name!=='string'||name.trim().length<2||name.trim().length>80)return res.status(400).json({message:'Name must be between 2 and 80 characters.'});
+  if(typeof email!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return res.status(400).json({message:'Enter a valid email address.'});
+  if(typeof password!=='string'||password.length<8||password.length>72)return res.status(400).json({message:'Password must be 8–72 characters.'});
+  const hash=await bcrypt.hash(password,12);
+  const info=db.prepare('INSERT INTO users(name,email,password_hash) VALUES(?,?,?)').run(name.trim(),email.trim().toLowerCase(),hash);
+  const user=db.prepare('SELECT id,name,email,role FROM users WHERE id=?').get(info.lastInsertRowid);
+  ensureUserDefaults(user.id);
+  res.status(201).json({token:signToken(user),user:publicUser(user)});
+ }catch(e){if(e.code==='SQLITE_CONSTRAINT_UNIQUE')return res.status(409).json({message:'An account with this email already exists.'});next(e);}
+});
+app.post('/api/auth/login',authLimiter,async(req,res,next)=>{
+ try{
+  const {email,password}=req.body||{};
+  if(typeof email!=='string'||typeof password!=='string')return res.status(400).json({message:'Email and password are required.'});
+  const user=db.prepare('SELECT * FROM users WHERE email=? COLLATE NOCASE').get(email.trim());
+  if(!user||!await bcrypt.compare(password,user.password_hash))return res.status(401).json({message:'Email or password is incorrect.'});
+  ensureUserDefaults(user.id);
+  res.json({token:signToken(user),user:publicUser(user)});
+ }catch(e){next(e);}
+});
+app.get('/api/auth/me',requireAuth,(req,res)=>{
+ const user=db.prepare('SELECT id,name,email,role FROM users WHERE id=?').get(req.user.id);
+ if(!user)return res.status(404).json({message:'Account not found.'});
+ res.json({user:publicUser(user)});
+});
+
+app.get('/api/profile',requireAuth,(req,res)=>{
+ const profile=db.prepare('SELECT name,email,college,department,year,graduation,interest,goal,about,updated_at FROM profiles WHERE user_id=?').get(req.user.id);
+ res.json({profile:profile||null});
+});
+app.put('/api/profile',requireAuth,(req,res)=>{
+ const allowed=['name','email','college','department','year','graduation','interest','goal','about'];
+ const data={};for(const k of allowed){const v=req.body?.[k];if(v!==undefined){if(typeof v!=='string'||v.length>2000)return res.status(400).json({message:`Invalid value for ${k}.`});data[k]=v.trim();}}
+ if(data.name!==undefined&&data.name.length<2)return res.status(400).json({message:'Name must contain at least 2 characters.'});
+ if(data.email!==undefined&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))return res.status(400).json({message:'Enter a valid email.'});
+ const current=db.prepare('SELECT * FROM profiles WHERE user_id=?').get(req.user.id)||{};
+ const merged={};allowed.forEach(k=>merged[k]=data[k]??current[k]??'');
+ db.prepare(`INSERT INTO profiles(user_id,${allowed.join(',')},updated_at)
+ VALUES(@user_id,${allowed.map(k=>'@'+k).join(',')},CURRENT_TIMESTAMP)
+ ON CONFLICT(user_id) DO UPDATE SET ${allowed.map(k=>k+'=excluded.'+k).join(',')},updated_at=CURRENT_TIMESTAMP`)
+ .run({user_id:req.user.id,...merged});
+ if(data.name)db.prepare('UPDATE users SET name=? WHERE id=?').run(data.name,req.user.id);
+ res.json({message:'Profile saved.',profile:db.prepare('SELECT name,email,college,department,year,graduation,interest,goal,about,updated_at FROM profiles WHERE user_id=?').get(req.user.id)});
+});
+
+app.get('/api/portfolio/files',requireAuth,(req,res)=>{
+ const files=db.prepare('SELECT id,category,original_name,mime_type,size,created_at FROM portfolio_items WHERE user_id=? ORDER BY created_at DESC').all(req.user.id);
+ res.json({files});
+});
+app.post('/api/portfolio/files',requireAuth,(req,res,next)=>{
+ upload.single('file')(req,res,err=>{
+  if(err)return res.status(400).json({message:err.message});
+  try{
+   const category=req.body.category;
+   if(!['resume','certificates','projects'].includes(category)){
+    if(req.file)fs.unlinkSync(req.file.path);
+    return res.status(400).json({message:'Category must be resume, certificates or projects.'});
+   }
+   if(!req.file)return res.status(400).json({message:'Choose a file to upload.'});
+   if(category==='resume')db.prepare("DELETE FROM portfolio_items WHERE user_id=? AND category='resume'").run(req.user.id);
+   const info=db.prepare('INSERT INTO portfolio_items(user_id,category,original_name,stored_name,mime_type,size) VALUES(?,?,?,?,?,?)')
+    .run(req.user.id,category,path.basename(req.file.originalname),req.file.filename,req.file.mimetype,req.file.size);
+   res.status(201).json({message:'File uploaded.',file:{id:info.lastInsertRowid,category,original_name:path.basename(req.file.originalname),size:req.file.size}});
+  }catch(e){if(req.file&&fs.existsSync(req.file.path))fs.unlinkSync(req.file.path);next(e);}
+ });
+});
+app.get('/api/portfolio/files/:id/download',requireAuth,(req,res)=>{
+ const file=db.prepare('SELECT * FROM portfolio_items WHERE id=? AND user_id=?').get(Number(req.params.id),req.user.id);
+ if(!file)return res.status(404).json({message:'File not found.'});
+ const filePath=path.join(uploadDir,file.stored_name);
+ if(!fs.existsSync(filePath))return res.status(404).json({message:'Stored file is missing.'});
+ res.download(filePath,file.original_name);
+});
+app.delete('/api/portfolio/files/:id',requireAuth,(req,res)=>{
+ const file=db.prepare('SELECT * FROM portfolio_items WHERE id=? AND user_id=?').get(Number(req.params.id),req.user.id);
+ if(!file)return res.status(404).json({message:'File not found.'});
+ db.prepare('DELETE FROM portfolio_items WHERE id=? AND user_id=?').run(file.id,req.user.id);
+ const filePath=path.join(uploadDir,file.stored_name);if(fs.existsSync(filePath))fs.unlinkSync(filePath);
+ res.json({message:'File deleted.'});
+});
+
+app.get('/api/skills',requireAuth,(req,res)=>{
+ ensureUserDefaults(req.user.id);
+ res.json({skills:db.prepare('SELECT skill,score,created_at FROM skill_assessments WHERE user_id=? ORDER BY id').all(req.user.id)});
+});
+app.put('/api/skills',requireAuth,(req,res)=>{
+ const skills=req.body?.skills;
+ if(!Array.isArray(skills)||skills.length>30)return res.status(400).json({message:'Provide a skills array with at most 30 items.'});
+ for(const s of skills)if(typeof s.skill!=='string'||s.skill.trim().length<1||s.skill.length>80||!Number.isInteger(s.score)||s.score<0||s.score>100)return res.status(400).json({message:'Each skill needs a name and an integer score from 0 to 100.'});
+ const tx=db.transaction(()=>{db.prepare('DELETE FROM skill_assessments WHERE user_id=?').run(req.user.id);const insert=db.prepare('INSERT INTO skill_assessments(user_id,skill,score) VALUES(?,?,?)');skills.forEach(s=>insert.run(req.user.id,s.skill.trim(),s.score));});
+ tx();res.json({message:'Skill assessment saved.',skills});
+});
+app.get('/api/roadmap',requireAuth,(req,res)=>{
+ ensureUserDefaults(req.user.id);
+ res.json({items:db.prepare('SELECT position,title,description,completed FROM roadmap_items WHERE user_id=? ORDER BY position').all(req.user.id).map(x=>({...x,completed:!!x.completed}))});
+});
+app.patch('/api/roadmap/:position',requireAuth,(req,res)=>{
+ const position=Number(req.params.position),completed=req.body?.completed;
+ if(!Number.isInteger(position)||position<1||position>50||typeof completed!=='boolean')return res.status(400).json({message:'Provide a valid position and completed boolean.'});
+ const result=db.prepare('UPDATE roadmap_items SET completed=? WHERE user_id=? AND position=?').run(completed?1:0,req.user.id,position);
+ if(!result.changes)return res.status(404).json({message:'Roadmap item not found.'});
+ res.json({message:'Progress saved.',position,completed});
+});
+
+app.get('/api/opportunities',(req,res)=>{
+ const kind=req.query.kind;
+ const rows=kind&&['internship','entry'].includes(kind)
+  ?db.prepare('SELECT id,title,company,location,category,kind,description FROM opportunities WHERE is_active=1 AND kind=? ORDER BY id').all(kind)
+  :db.prepare('SELECT id,title,company,location,category,kind,description FROM opportunities WHERE is_active=1 ORDER BY id').all();
+ res.json({opportunities:rows});
+});
+app.post('/api/applications',requireAuth,(req,res)=>{
+ const {opportunityId,role,company}=req.body||{};
+ let title=role,employer=company,id=null;
+ if(opportunityId){const opp=db.prepare('SELECT id,title,company FROM opportunities WHERE id=? AND is_active=1').get(Number(opportunityId));if(!opp)return res.status(404).json({message:'Opportunity not found.'});id=opp.id;title=opp.title;employer=opp.company;}
+ if(typeof title!=='string'||!title.trim()||typeof employer!=='string'||!employer.trim())return res.status(400).json({message:'Role and company are required.'});
+ try{const info=db.prepare('INSERT INTO applications(user_id,opportunity_id,role,company) VALUES(?,?,?,?)').run(req.user.id,id,title.trim(),employer.trim());res.status(201).json({message:'Application recorded.',application:{id:info.lastInsertRowid,role:title,company:employer,status:'submitted'}});}
+ catch(e){if(e.code==='SQLITE_CONSTRAINT_UNIQUE')return res.status(409).json({message:'You have already applied to this role.'});throw e;}
+});
+app.get('/api/applications',requireAuth,(req,res)=>{
+ res.json({applications:db.prepare('SELECT id,role,company,status,created_at FROM applications WHERE user_id=? ORDER BY created_at DESC').all(req.user.id)});
+});
+
+// Serve the prototype from the same origin as the API.
+app.use(express.static(path.resolve(__dirname,'../public')));
+app.use((req,res)=>res.status(404).json({message:'Route not found.'}));
+app.use((err,req,res,next)=>{
+ console.error(err);
+ if(res.headersSent)return next(err);
+ res.status(500).json({message:process.env.NODE_ENV==='production'?'Internal server error.':err.message||'Internal server error.'});
+});
+module.exports=app;
+
+
+========================================================================================
+FILE: src/db.js
+========================================================================================
+const Database = require('better-sqlite3');
+const path = require('path');
+const fs = require('fs');
+
+const dbFile = path.resolve(process.env.DATABASE_FILE || './storage/data/skillbridge.sqlite');
+fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+const db = new Database(dbFile);
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT NOT NULL,
+ email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ password_hash TEXT NOT NULL,
+ role TEXT NOT NULL DEFAULT 'student',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS profiles (
+ user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ name TEXT, email TEXT, college TEXT, department TEXT, year TEXT,
+ graduation TEXT, interest TEXT, goal TEXT, about TEXT,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS portfolio_items (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ category TEXT NOT NULL CHECK(category IN ('resume','certificates','projects')),
+ original_name TEXT NOT NULL, stored_name TEXT NOT NULL UNIQUE,
+ mime_type TEXT NOT NULL, size INTEGER NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS skill_assessments (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ skill TEXT NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 100),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS roadmap_items (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ position INTEGER NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL,
+ completed INTEGER NOT NULL DEFAULT 0,
+ UNIQUE(user_id, position)
+);
+CREATE TABLE IF NOT EXISTS opportunities (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ title TEXT NOT NULL, company TEXT NOT NULL, location TEXT NOT NULL,
+ category TEXT NOT NULL, kind TEXT NOT NULL, description TEXT NOT NULL,
+ is_active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS applications (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ opportunity_id INTEGER REFERENCES opportunities(id) ON DELETE SET NULL,
+ role TEXT NOT NULL, company TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'submitted',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id, role, company)
+);
+`);
+
+const seed = db.prepare(`INSERT INTO opportunities
+(title,company,location,category,kind,description)
+SELECT @title,@company,@location,@category,@kind,@description
+WHERE NOT EXISTS (SELECT 1 FROM opportunities WHERE title=@title AND company=@company)`);
+[
+ ['Frontend Developer Intern','NovaTech Solutions','Remote / Hybrid','Web Development','internship','Build accessible responsive web interfaces.'],
+ ['Software Engineering Intern','DataSpring Labs','On-site','Software Engineering','internship','Work with a product engineering team.'],
+ ['Junior Web Developer','Arcline Digital','Hybrid','Frontend Development','entry','Support development of web applications.'],
+ ['Backend Development Intern','CodeCraft Studio','Remote','Backend & APIs','internship','Learn API development and database integration.']
+].forEach(([title,company,location,category,kind,description])=>seed.run({title,company,location,category,kind,description}));
+
+module.exports = db;
+
+
+========================================================================================
+FILE: src/middleware.js
+========================================================================================
+const jwt = require('jsonwebtoken');
+function requireAuth(req,res,next){
+  const header=req.get('authorization')||'';
+  const token=header.startsWith('Bearer ')?header.slice(7):'';
+  if(!token)return res.status(401).json({message:'Sign in to continue.'});
+  try{req.user=jwt.verify(token,process.env.JWT_SECRET);next();}
+  catch{return res.status(401).json({message:'Your session is invalid or expired. Please sign in again.'});}
+}
+module.exports={requireAuth};
+
+
+========================================================================================
+FILE: requests.http
+========================================================================================
+@baseUrl = http://localhost:3000/api
+@token = paste-token-here
+
+### Health
+GET {{baseUrl}}/health
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "test@example.com",
+  "password": "testing-pass-123"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "testing-pass-123"
+}
+
+### Current account
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Get profile
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+### Save profile
+PUT {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "test@example.com",
+  "college": "Example College",
+  "department": "Computer Science and Engineering",
+  "year": "2nd Year",
+  "graduation": "2028",
+  "interest": "Web Development",
+  "goal": "Software Developer",
+  "about": "Learning full-stack development."
+}
+
+### Roadmap
+GET {{baseUrl}}/roadmap
+Authorization: Bearer {{token}}
+
+### Opportunities
+GET {{baseUrl}}/opportunities
+

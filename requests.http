@@ -1,0 +1,56 @@
+@baseUrl = http://localhost:3000/api
+@token = paste-token-here
+
+### Health
+GET {{baseUrl}}/health
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "test@example.com",
+  "password": "testing-pass-123"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "testing-pass-123"
+}
+
+### Current account
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Get profile
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+### Save profile
+PUT {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "test@example.com",
+  "college": "Example College",
+  "department": "Computer Science and Engineering",
+  "year": "2nd Year",
+  "graduation": "2028",
+  "interest": "Web Development",
+  "goal": "Software Developer",
+  "about": "Learning full-stack development."
+}
+
+### Roadmap
+GET {{baseUrl}}/roadmap
+Authorization: Bearer {{token}}
+
+### Opportunities
+GET {{baseUrl}}/opportunities
